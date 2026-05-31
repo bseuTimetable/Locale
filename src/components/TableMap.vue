@@ -27,7 +27,12 @@ function isSelected(table) {
   return store.selectedTable?.id === table.id
 }
 
+function isDisabled(table) {
+  return table.capacity < store.filterGuests
+}
+
 function handleTableClick(event, table) {
+  if (isDisabled(table)) return
   const btn = event.currentTarget
   const rect = btn.getBoundingClientRect()
 
@@ -94,6 +99,8 @@ function handleTableClick(event, table) {
                 backgroundColor: STATUS_COLORS[table.status],
                 outline: isSelected(table) ? '3px solid #5C4033' : 'none',
                 outlineOffset: '2px',
+                opacity: isDisabled(table) ? 0.4 : 1,
+                cursor: isDisabled(table) ? 'not-allowed' : 'pointer',
               }"
               @click="handleTableClick($event, table)"
             >

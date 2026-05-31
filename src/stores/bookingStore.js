@@ -70,9 +70,10 @@ export const useBookingStore = defineStore('booking', () => {
   const bookingDate = ref(now)
   const bookingTime = ref(roundToHalfHour(now))
 
-  // Дата/время фильтра — по ним карта показывает статусы
+  // Дата/время/гости фильтра — по ним карта показывает статусы
   const filterDate = ref(now)
   const filterTime = ref(roundToHalfHour(now))
+  const filterGuests = ref(1)
 
   function setTableStatus(id, status) {
     const table = tables.value.find(t => t.id === id)
@@ -101,9 +102,10 @@ export const useBookingStore = defineStore('booking', () => {
   }
 
   // Применяет фильтр — обновляет статусы всех столов на выбранный момент
-  function applyFilter(date, time) {
+  function applyFilter(date, time, guests) {
     filterDate.value = date
     filterTime.value = time
+    filterGuests.value = guests
     bookingDate.value = date
     bookingTime.value = time
     const atMs = filterDateTimeToMs(date, time)
@@ -123,6 +125,7 @@ export const useBookingStore = defineStore('booking', () => {
     bookingTime,
     filterDate,
     filterTime,
+    filterGuests,
     setTableStatus,
     selectTable,
     addBooking,

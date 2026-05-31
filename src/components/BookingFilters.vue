@@ -6,6 +6,7 @@ import { useBookingStore } from '@/stores/bookingStore'
 
 const store = useBookingStore()
 const showCalendar = ref(false)
+const guests = ref(1)
 
 const selectedDate = computed({
   get: () => store.bookingDate,
@@ -35,7 +36,7 @@ function onDayClick(day) {
 }
 
 function applyFilters() {
-  store.applyFilter(selectedDate.value, selectedTime.value)
+  store.applyFilter(selectedDate.value, selectedTime.value, guests.value)
 }
 </script>
 
@@ -93,6 +94,24 @@ function applyFilters() {
         >
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
         </svg>
+      </div>
+    </div>
+
+    <!-- Количество человек -->
+    <div class="mb-7">
+      <label class="block text-sm text-gray-400 mb-1.5">Количество человек</label>
+      <div class="flex items-center gap-4">
+        <button
+          class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center
+                 text-gray-600 hover:border-[#5C4033] transition-colors cursor-pointer text-lg font-medium"
+          @click="guests = Math.max(1, guests - 1)"
+        >−</button>
+        <span class="text-base font-semibold text-gray-900 w-6 text-center">{{ guests }}</span>
+        <button
+          class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center
+                 text-gray-600 hover:border-[#5C4033] transition-colors cursor-pointer text-lg font-medium"
+          @click="guests = Math.min(12, guests + 1)"
+        >+</button>
       </div>
     </div>
 
