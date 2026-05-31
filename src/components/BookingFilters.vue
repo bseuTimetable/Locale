@@ -35,7 +35,7 @@ function onDayClick(day) {
 }
 
 function applyFilters() {
-  console.log('Фильтры:', displayDate.value, selectedTime.value)
+  store.applyFilter(selectedDate.value, selectedTime.value)
 }
 </script>
 

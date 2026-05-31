@@ -25,12 +25,14 @@ function close() {
 
 function submit() {
   const booking = {
-    date: displayDate.value,
+    dateObj: new Date(store.bookingDate),
     time: store.bookingTime,
     duration: unlimited.value ? 'Неограниченно' : selectedDuration.value,
     guests: guests.value,
     name: name.value,
     phone: phone.value,
+    // только для отображения в попапе подтверждения
+    date: displayDate.value,
   }
   store.addBooking(store.selectedTable.id, booking)
   store.confirmedBooking = { table: store.selectedTable.number, ...booking }

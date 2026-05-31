@@ -10,59 +10,55 @@ function roundToHalfHour(date) {
 function parseDurationMinutes(duration) {
   if (duration === 'Неограниченно') return Infinity
   if (duration.includes('мин')) return 30
-  const hours = parseFloat(duration)
-  return Math.round(hours * 60)
+  return Math.round(parseFloat(duration) * 60)
 }
 
-// Принимает строку "dd MMMM yyyy" (ru) и "HH:mm", возвращает Date
-function parseBookingStart(dateStr, timeStr) {
-  const MONTHS = {
-    'января': 0, 'февраля': 1, 'марта': 2, 'апреля': 3,
-    'мая': 4, 'июня': 5, 'июля': 6, 'августа': 7,
-    'сентября': 8, 'октября': 9, 'ноября': 10, 'декабря': 11,
-  }
-  const parts = dateStr.trim().split(' ')
-  const day   = parseInt(parts[0])
-  const month = MONTHS[parts[1]] ?? 0
-  const year  = parseInt(parts[2])
-  const [h, m] = timeStr.split(':').map(Number)
-  return new Date(year, month, day, h, m, 0)
+function bookingStartMs(b) {
+  const [h, m] = b.time.split(':').map(Number)
+  const d = new Date(b.dateObj)
+  d.setHours(h, m, 0, 0)
+  return d.getTime()
 }
 
-function computeStatus(bookings) {
-  const now = Date.now()
-  let hasFuture = false
-
+// Вычисляет статус стола на конкретный момент времени (timestamp ms)
+function computeStatusAt(bookings, atMs) {
   for (const b of bookings) {
-    const start = parseBookingStart(b.date, b.time).getTime()
-    const durationMs = parseDurationMinutes(b.duration) * 60_000
-    const end = durationMs === Infinity ? Infinity : start + durationMs
+    const start = bookingStartMs(b)
+    const durMs = parseDurationMinutes(b.duration) * 60_000
+    const end   = durMs === Infinity ? Infinity : start + durMs
 
-    if (now >= start && now < end) return 'occupied_now'
-    if (start > now) hasFuture = true
+    if (atMs >= start && atMs < end) return 'booked'
   }
+  return 'free'
+}
 
-  return hasFuture ? 'booked' : 'free'
+function filterDateTimeToMs(date, timeStr) {
+  const [h, m] = timeStr.split(':').map(Number)
+  const d = new Date(date)
+  d.setHours(h, m, 0, 0)
+  return d.getTime()
 }
 
 export const useBookingStore = defineStore('booking', () => {
+  const now = new Date()
+
   const tables = ref([
-    { id: 'table-1',  number: 'N1',  capacity: 2, status: 'free', bookings: [] },
-    { id: 'table-2',  number: 'N2',  capacity: 2, status: 'booked', bookings: [] },
-    { id: 'table-3',  number: 'N3',  capacity: 4, status: 'free', bookings: [] },
-    { id: 'table-4',  number: 'N4',  capacity: 4, status: 'free', bookings: [] },
-    { id: 'table-5',  number: 'N5',  capacity: 2, status: 'free', bookings: [] },
-    { id: 'table-6',  number: 'N6',  capacity: 2, status: 'occupied_now', bookings: [] },
-    { id: 'table-7',  number: 'N7',  capacity: 4, status: 'booked', bookings: [] },
-    { id: 'table-8',  number: 'N8',  capacity: 4, status: 'free', bookings: [] },
-    { id: 'table-9',  number: 'N9',  capacity: 2, status: 'free', bookings: [] },
-    { id: 'table-10', number: 'N10', capacity: 2, status: 'free', bookings: [] },
-    { id: 'table-11', number: 'N11', capacity: 4, status: 'occupied_now', bookings: [] },
-    { id: 'table-12', number: 'N12', capacity: 4, status: 'free', bookings: [] },
-    { id: 'table-13', number: 'N13', capacity: 2, status: 'free', bookings: [] },
-    { id: 'table-14', number: 'N14', capacity: 2, status: 'free', bookings: [] },
-    { id: 'table-15', number: 'N15', capacity: 4, status: 'free', bookings: [] },
-    { id: 'table-16', number: 'N16', capacity: 4, status: 'free', bookings: [] },
+    { id: 'table-1',  number: 'N1',  capacity: 2, status: 'free',         bookings: [] },
+    { id: 'table-2',  number: 'N2',  capacity: 2, status: 'free',         bookings: [] },
+    { id: 'table-3',  number: 'N3',  capacity: 4, status: 'free',         bookings: [] },
+    { id: 'table-4',  number: 'N4',  capacity: 4, status: 'free',         bookings: [] },
+    { id: 'table-5',  number: 'N5',  capacity: 2, status: 'free',         bookings: [] },
+    { id: 'table-6',  number: 'N6',  capacity: 2, status: 'free',         bookings: [] },
+    { id: 'table-7',  number: 'N7',  capacity: 4, status: 'free',         bookings: [] },
+    { id: 'table-8',  number: 'N8',  capacity: 4, status: 'free',         bookings: [] },
+    { id: 'table-9',  number: 'N9',  capacity: 2, status: 'free',         bookings: [] },
+    { id: 'table-10', number: 'N10', capacity: 2, status: 'free',         bookings: [] },
+    { id: 'table-11', number: 'N11', capacity: 4, status: 'free',         bookings: [] },
+    { id: 'table-12', number: 'N12', capacity: 4, status: 'free',         bookings: [] },
+    { id: 'table-13', number: 'N13', capacity: 2, status: 'free',         bookings: [] },
+    { id: 'table-14', number: 'N14', capacity: 2, status: 'free',         bookings: [] },
+    { id: 'table-15', number: 'N15', capacity: 4, status: 'free',         bookings: [] },
+    { id: 'table-16', number: 'N16', capacity: 4, status: 'free',         bookings: [] },
   ])
 
   const selectedTable = ref(null)
@@ -70,8 +66,13 @@ export const useBookingStore = defineStore('booking', () => {
   const showConfirm = ref(false)
   const confirmedBooking = ref(null)
 
-  const bookingDate = ref(new Date())
-  const bookingTime = ref(roundToHalfHour(new Date()))
+  // Дата/время для формы бронирования (берётся из фильтра)
+  const bookingDate = ref(now)
+  const bookingTime = ref(roundToHalfHour(now))
+
+  // Дата/время фильтра — по ним карта показывает статусы
+  const filterDate = ref(now)
+  const filterTime = ref(roundToHalfHour(now))
 
   function setTableStatus(id, status) {
     const table = tables.value.find(t => t.id === id)
@@ -82,16 +83,34 @@ export const useBookingStore = defineStore('booking', () => {
     selectedTable.value = selectedTable.value?.id === table.id ? null : table
   }
 
-  // Добавляет бронь и пересчитывает статус стола
   function addBooking(tableId, booking) {
     const table = tables.value.find(t => t.id === tableId)
     if (!table) return
     table.bookings.push(booking)
-    table.status = computeStatus(table.bookings)
-    // Обновляем selectedTable, так как это тот же объект
+    const atMs = filterDateTimeToMs(filterDate.value, filterTime.value)
+    const bookingMs = bookingStartMs(booking)
+    const durMs = parseDurationMinutes(booking.duration) * 60_000
+    const bookingEnd = durMs === Infinity ? Infinity : bookingMs + durMs
+    console.log('[addBooking] filterAt:', new Date(atMs))
+    console.log('[addBooking] bookingStart:', new Date(bookingMs), 'bookingEnd:', new Date(bookingEnd))
+    table.status = computeStatusAt(table.bookings, atMs)
+    console.log('[addBooking] computed status:', table.status)
     if (selectedTable.value?.id === tableId) {
       selectedTable.value = table
     }
+  }
+
+  // Применяет фильтр — обновляет статусы всех столов на выбранный момент
+  function applyFilter(date, time) {
+    filterDate.value = date
+    filterTime.value = time
+    bookingDate.value = date
+    bookingTime.value = time
+    const atMs = filterDateTimeToMs(date, time)
+    for (const table of tables.value) {
+      table.status = computeStatusAt(table.bookings, atMs)
+    }
+    selectedTable.value = null
   }
 
   return {
@@ -102,8 +121,11 @@ export const useBookingStore = defineStore('booking', () => {
     confirmedBooking,
     bookingDate,
     bookingTime,
+    filterDate,
+    filterTime,
     setTableStatus,
     selectTable,
     addBooking,
+    applyFilter,
   }
 })
