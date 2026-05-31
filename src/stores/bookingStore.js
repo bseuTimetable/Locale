@@ -21,10 +21,16 @@ export const useBookingStore = defineStore('booking', () => {
     { id: 'table-16', number: 'N16', capacity: 4, status: 'free' },
   ])
 
+  const selectedTable = ref(null)
+
   function setTableStatus(id, status) {
     const table = tables.value.find(t => t.id === id)
     if (table) table.status = status
   }
 
-  return { tables, setTableStatus }
+  function selectTable(table) {
+    selectedTable.value = selectedTable.value?.id === table.id ? null : table
+  }
+
+  return { tables, selectedTable, setTableStatus, selectTable }
 })

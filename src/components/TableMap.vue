@@ -1,7 +1,11 @@
 <script setup>
+import { ref } from 'vue'
 import { useBookingStore } from '@/stores/bookingStore'
+import TableDetailsModal from './TableDetailsModal.vue'
 
 const store = useBookingStore()
+
+const popoverStyle = ref({})
 
 const STATUS_COLORS = {
   free:         '#2B793A',
@@ -19,9 +23,27 @@ function textColor(status) {
   return status === 'booked' ? '#5a2d34' : '#ffffff'
 }
 
-function handleTableClick(table) {
-  if (table.status !== 'free') return
-  console.log(`Стол ${table.number} выбран`)
+function isSelected(table) {
+  return store.selectedTable?.id === table.id
+}
+
+function handleTableClick(event, table) {
+  const btn = event.currentTarget
+  const rect = btn.getBoundingClientRect()
+
+  // Карточка шириной 288px (w-72), центрируем над кнопкой
+  const CARD_WIDTH = 288
+  let left = rect.left + rect.width / 2 - CARD_WIDTH / 2 + window.scrollX
+  // Не уходим за левый/правый край экрана
+  left = Math.max(8, Math.min(left, window.innerWidth - CARD_WIDTH - 8))
+
+  popoverStyle.value = {
+    top:  `${rect.top + window.scrollY - 8}px`,
+    left: `${left}px`,
+    transform: 'translateY(-100%)',
+  }
+
+  store.selectTable(table)
 }
 </script>
 
@@ -38,18 +60,15 @@ function handleTableClick(table) {
         <div
           v-for="i in 2"
           :key="'win-left-' + i"
-          class="flex items-center justify-center"
           style="writing-mode: vertical-rl; transform: rotate(180deg);"
         >
-          <span
-            class="text-xs font-semibold tracking-widest px-2 py-3 border border-[#8B6343] text-[#8B6343] rounded-sm"
-          >
+          <span class="text-xs font-semibold tracking-widest px-2 py-3 border border-[#8B6343] text-[#8B6343] rounded-sm">
             Окно
           </span>
         </div>
       </div>
 
-      <!-- Центральная колонка: верхние окна + карта + вход -->
+      <!-- Центральная колонка -->
       <div class="flex flex-col items-center">
         <!-- Верхние окна -->
         <div class="flex gap-6 mb-3">
@@ -58,9 +77,7 @@ function handleTableClick(table) {
             :key="'win-top-' + i"
             class="flex items-center justify-center w-[96px]"
           >
-            <span
-              class="text-xs font-semibold tracking-widest px-3 py-1 border border-[#8B6343] text-[#8B6343] rounded-sm"
-            >
+            <span class="text-xs font-semibold tracking-widest px-3 py-1 border border-[#8B6343] text-[#8B6343] rounded-sm">
               Окно
             </span>
           </div>
@@ -72,24 +89,20 @@ function handleTableClick(table) {
             <button
               v-for="table in store.tables"
               :key="table.id"
-              class="w-24 h-24 rounded-lg flex flex-col items-center justify-center gap-1 transition-opacity"
+              class="w-24 h-24 rounded-lg flex flex-col items-center justify-center gap-1 transition-all cursor-pointer"
               :style="{
                 backgroundColor: STATUS_COLORS[table.status],
-                cursor: table.status === 'free' ? 'pointer' : 'default',
-                opacity: table.status === 'free' ? 1 : 0.85,
+                outline: isSelected(table) ? '3px solid #5C4033' : 'none',
+                outlineOffset: '2px',
               }"
-              :disabled="table.status !== 'free'"
-              @click="handleTableClick(table)"
+              @click="handleTableClick($event, table)"
             >
-              <!-- Номер стола -->
               <span
                 class="text-base font-bold leading-none"
                 :style="{ color: textColor(table.status) }"
               >
                 {{ table.number }}
               </span>
-
-              <!-- Точки мест -->
               <div class="flex flex-wrap justify-center gap-1 mt-1 w-12">
                 <span
                   v-for="seat in table.capacity"
@@ -104,9 +117,7 @@ function handleTableClick(table) {
 
         <!-- Вход -->
         <div class="flex justify-center mt-3">
-          <span
-            class="text-xs font-semibold tracking-widest px-5 py-1 border border-[#8B6343] text-[#8B6343] rounded-sm"
-          >
+          <span class="text-xs font-semibold tracking-widest px-5 py-1 border border-[#8B6343] text-[#8B6343] rounded-sm">
             Вход
           </span>
         </div>
@@ -127,5 +138,27 @@ function handleTableClick(table) {
         <span class="text-sm text-gray-700">{{ label }}</span>
       </div>
     </div>
+
+    <!-- Popover — фиксированный, над выбранным столом -->
+    <Teleport to="body">
+      <div
+        v-if="store.selectedTable"
+        class="fixed z-50"
+        :style="popoverStyle"
+      >
+        <div @click.stop>
+          <TableDetailsModal />
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- Оверлей для закрытия по клику вне -->
+    <Teleport to="body">
+      <div
+        v-if="store.selectedTable"
+        class="fixed inset-0 z-40"
+        @click="store.selectTable(store.selectedTable)"
+      />
+    </Teleport>
   </div>
 </template>
