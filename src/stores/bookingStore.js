@@ -1,6 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
+function roundToHalfHour(date) {
+  const h = date.getHours()
+  const m = date.getMinutes() >= 30 ? 30 : 0
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+}
+
 export const useBookingStore = defineStore('booking', () => {
   const tables = ref([
     { id: 'table-1',  number: 'N1',  capacity: 2, status: 'free' },
@@ -22,6 +28,10 @@ export const useBookingStore = defineStore('booking', () => {
   ])
 
   const selectedTable = ref(null)
+  const showBookingForm = ref(false)
+
+  const bookingDate = ref(new Date())
+  const bookingTime = ref(roundToHalfHour(new Date()))
 
   function setTableStatus(id, status) {
     const table = tables.value.find(t => t.id === id)
@@ -32,5 +42,5 @@ export const useBookingStore = defineStore('booking', () => {
     selectedTable.value = selectedTable.value?.id === table.id ? null : table
   }
 
-  return { tables, selectedTable, setTableStatus, selectTable }
+  return { tables, selectedTable, showBookingForm, bookingDate, bookingTime, setTableStatus, selectTable }
 })

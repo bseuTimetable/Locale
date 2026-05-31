@@ -4,7 +4,7 @@ import { useBookingStore } from '@/stores/bookingStore'
 const store = useBookingStore()
 
 function book() {
-  alert(`Стол ${store.selectedTable.number} успешно выбран!`)
+  store.showBookingForm = true
 }
 </script>
 

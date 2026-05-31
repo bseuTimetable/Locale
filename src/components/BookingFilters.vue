@@ -2,18 +2,20 @@
 import { ref, computed } from 'vue'
 import { DatePicker } from 'v-calendar'
 import 'v-calendar/style.css'
+import { useBookingStore } from '@/stores/bookingStore'
 
-const now = new Date()
-
-const selectedDate = ref(now)
+const store = useBookingStore()
 const showCalendar = ref(false)
-const selectedTime = ref(roundToHalfHour(now))
 
-function roundToHalfHour(date) {
-  const h = date.getHours()
-  const m = date.getMinutes() >= 30 ? 30 : 0
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
-}
+const selectedDate = computed({
+  get: () => store.bookingDate,
+  set: (v) => { store.bookingDate = v },
+})
+
+const selectedTime = computed({
+  get: () => store.bookingTime,
+  set: (v) => { store.bookingTime = v },
+})
 
 const timeSlots = Array.from({ length: 48 }, (_, i) => {
   const h = Math.floor(i / 2)
