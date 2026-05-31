@@ -29,6 +29,8 @@ export const useBookingStore = defineStore('booking', () => {
 
   const selectedTable = ref(null)
   const showBookingForm = ref(false)
+  const showConfirm = ref(false)
+  const confirmedBooking = ref(null)
 
   const bookingDate = ref(new Date())
   const bookingTime = ref(roundToHalfHour(new Date()))
@@ -42,5 +44,5 @@ export const useBookingStore = defineStore('booking', () => {
     selectedTable.value = selectedTable.value?.id === table.id ? null : table
   }
 
-  return { tables, selectedTable, showBookingForm, bookingDate, bookingTime, setTableStatus, selectTable }
+  return { tables, selectedTable, showBookingForm, showConfirm, confirmedBooking, bookingDate, bookingTime, setTableStatus, selectTable }
 })

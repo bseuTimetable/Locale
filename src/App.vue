@@ -2,6 +2,7 @@
 import BookingFilters from './components/BookingFilters.vue'
 import TableMap from './components/TableMap.vue'
 import BookingFormModal from './components/BookingFormModal.vue'
+import BookingConfirmModal from './components/BookingConfirmModal.vue'
 </script>
 
 <template>
@@ -9,5 +10,6 @@ import BookingFormModal from './components/BookingFormModal.vue'
     <BookingFilters />
     <TableMap />
     <BookingFormModal />
+    <BookingConfirmModal />
   </div>
 </template>

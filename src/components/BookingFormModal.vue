@@ -24,7 +24,7 @@ function close() {
 }
 
 function submit() {
-  console.log({
+  store.confirmedBooking = {
     table: store.selectedTable.number,
     date: displayDate.value,
     time: store.bookingTime,
@@ -32,9 +32,9 @@ function submit() {
     guests: guests.value,
     name: name.value,
     phone: phone.value,
-    wishes: wishes.value,
-  })
-  close()
+  }
+  store.showBookingForm = false
+  store.showConfirm = true
 }
 </script>
 
