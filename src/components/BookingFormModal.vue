@@ -24,8 +24,7 @@ function close() {
 }
 
 function submit() {
-  store.confirmedBooking = {
-    table: store.selectedTable.number,
+  const booking = {
     date: displayDate.value,
     time: store.bookingTime,
     duration: unlimited.value ? 'Неограниченно' : selectedDuration.value,
@@ -33,6 +32,8 @@ function submit() {
     name: name.value,
     phone: phone.value,
   }
+  store.addBooking(store.selectedTable.id, booking)
+  store.confirmedBooking = { table: store.selectedTable.number, ...booking }
   store.showBookingForm = false
   store.showConfirm = true
 }
