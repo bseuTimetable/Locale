@@ -1,10 +1,9 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useBookingStore } from '@/stores/bookingStore'
+import { DURATIONS, formatBookingDate } from '@/utils/booking'
 
 const store = useBookingStore()
-
-const DURATIONS = ['30 мин', '1 ч', '1.5 ч', '2 ч', '2.5 ч', '3 ч']
 
 const selectedDuration = ref('1 ч')
 const unlimited = ref(false)
@@ -13,17 +12,16 @@ const name = ref('')
 const phone = ref('')
 const wishes = ref('')
 
-const displayDate = computed(() =>
-  new Intl.DateTimeFormat('ru-RU', {
-    day: 'numeric', month: 'long', year: 'numeric',
-  }).format(store.bookingDate)
-)
+const displayDate = computed(() => formatBookingDate(store.bookingDate))
 
 function close() {
   store.showBookingForm = false
 }
 
 function submit() {
+  const table = store.selectedTable
+  if (!table) return
+
   const booking = {
     dateObj: new Date(store.bookingDate),
     time: store.bookingTime,
@@ -31,11 +29,11 @@ function submit() {
     guests: guests.value,
     name: name.value,
     phone: phone.value,
-    // только для отображения в попапе подтверждения
     date: displayDate.value,
   }
-  store.addBooking(store.selectedTable.id, booking)
-  store.confirmedBooking = { table: store.selectedTable.number, ...booking }
+  store.addBooking(table.id, booking)
+  store.confirmedBooking = { table: table.number, ...booking }
+  store.selectedTable = null
   store.showBookingForm = false
   store.showConfirm = true
 }
@@ -53,7 +51,7 @@ function submit() {
     >
       <div
         v-if="store.showBookingForm"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+        class="locale-overlay z-50 flex items-center justify-center p-4"
         @click.self="close"
       >
         <Transition
@@ -66,49 +64,48 @@ function submit() {
         >
           <div
             v-if="store.showBookingForm"
-            class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden"
+            class="locale-card w-full max-w-md overflow-hidden shadow-locale-lg"
           >
-            <!-- Шапка -->
-            <div class="flex items-center justify-between px-6 pt-6 pb-4">
-              <h2 class="text-xl font-bold text-gray-900">Бронирование стола</h2>
+            <div class="flex items-center justify-between px-6 pt-6 pb-2">
+              <h2 class="text-xl font-bold text-locale-text">Бронирование стола</h2>
               <button
-                class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors cursor-pointer text-gray-400 hover:text-gray-700"
+                type="button"
+                class="locale-btn-secondary w-8 h-8 text-locale-text-muted"
                 @click="close"
               >
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
 
-            <div class="px-6 pb-6 overflow-y-auto max-h-[80vh] space-y-5">
-              <!-- Статическая информация -->
-              <div class="bg-gray-50 rounded-xl px-4 py-3 flex gap-6 text-sm text-gray-600">
+            <div class="px-6 pb-6 overflow-y-auto max-h-[80vh] space-y-6">
+              <div class="bg-locale-accent-muted/60 rounded-xl px-4 py-3.5 flex gap-6 text-sm">
                 <div>
-                  <span class="text-gray-400 block text-xs mb-0.5">Стол</span>
-                  <span class="font-semibold text-gray-900">{{ store.selectedTable?.number }}</span>
+                  <span class="text-locale-text-muted text-xs block mb-0.5">Стол</span>
+                  <span class="font-semibold text-locale-text">{{ store.selectedTable?.number }}</span>
                 </div>
                 <div>
-                  <span class="text-gray-400 block text-xs mb-0.5">Дата</span>
-                  <span class="font-semibold text-gray-900">{{ displayDate }}</span>
+                  <span class="text-locale-text-muted text-xs block mb-0.5">Дата</span>
+                  <span class="font-semibold text-locale-text">{{ displayDate }}</span>
                 </div>
                 <div>
-                  <span class="text-gray-400 block text-xs mb-0.5">Время</span>
-                  <span class="font-semibold text-gray-900">{{ store.bookingTime }}</span>
+                  <span class="text-locale-text-muted text-xs block mb-0.5">Время</span>
+                  <span class="font-semibold text-locale-text">{{ store.bookingTime }}</span>
                 </div>
               </div>
 
-              <!-- Продолжительность -->
               <div>
-                <p class="text-sm text-gray-400 mb-2">Продолжительность</p>
+                <p class="locale-label">Продолжительность</p>
                 <div class="flex flex-wrap gap-2">
                   <button
                     v-for="d in DURATIONS"
                     :key="d"
-                    class="px-4 py-2 rounded-full text-sm font-medium border transition-colors cursor-pointer"
+                    type="button"
+                    class="px-4 py-2 rounded-full text-sm font-medium border transition-colors duration-150 cursor-pointer"
                     :class="selectedDuration === d && !unlimited
-                      ? 'bg-[#5C4033] text-white border-[#5C4033]'
-                      : 'bg-white text-gray-700 border-gray-200 hover:border-[#5C4033]'"
+                      ? 'bg-locale-accent text-white border-locale-accent'
+                      : 'bg-locale-surface text-locale-text-secondary border-locale-border hover:border-locale-accent'"
                     :disabled="unlimited"
                     @click="selectedDuration = d"
                   >
@@ -119,63 +116,42 @@ function submit() {
                   <input
                     v-model="unlimited"
                     type="checkbox"
-                    class="w-5 h-5 rounded accent-[#2B793A] cursor-pointer"
+                    class="w-4 h-4 rounded border-locale-border text-locale-accent focus:ring-locale-accent/30"
                   />
-                  <span class="text-sm text-gray-700">Неограниченное время (по факту)</span>
+                  <span class="text-sm text-locale-text-secondary">Неограниченное время (по факту)</span>
                 </label>
               </div>
 
-              <!-- Количество гостей -->
               <div>
-                <p class="text-sm text-gray-400 mb-2">Количество гостей</p>
+                <p class="locale-label">Количество гостей</p>
                 <div class="flex items-center gap-4">
                   <button
-                    class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center
-                           text-gray-600 hover:border-[#5C4033] transition-colors cursor-pointer text-lg font-medium"
+                    type="button"
+                    class="locale-btn-secondary"
                     @click="guests = Math.max(1, guests - 1)"
                   >−</button>
-                  <span class="text-base font-semibold text-gray-900 w-6 text-center">{{ guests }}</span>
+                  <span class="text-base font-semibold text-locale-text w-6 text-center tabular-nums">{{ guests }}</span>
                   <button
-                    class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center
-                           text-gray-600 hover:border-[#5C4033] transition-colors cursor-pointer text-lg font-medium"
+                    type="button"
+                    class="locale-btn-secondary"
                     @click="guests = Math.min(store.selectedTable?.capacity ?? 10, guests + 1)"
                   >+</button>
-                  <span class="text-sm text-gray-400">/ {{ store.selectedTable?.capacity }} мест</span>
+                  <span class="text-sm text-locale-text-muted">/ {{ store.selectedTable?.capacity }} мест</span>
                 </div>
               </div>
 
-              <!-- Форма контактов -->
               <div class="space-y-3">
-                <input
-                  v-model="name"
-                  type="text"
-                  placeholder="Имя"
-                  class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-gray-800
-                         placeholder-gray-400 focus:outline-none focus:border-[#5C4033] transition-colors"
-                />
-                <input
-                  v-model="phone"
-                  type="tel"
-                  placeholder="Телефон"
-                  class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-gray-800
-                         placeholder-gray-400 focus:outline-none focus:border-[#5C4033] transition-colors"
-                />
+                <input v-model="name" type="text" placeholder="Имя" class="locale-input" />
+                <input v-model="phone" type="tel" placeholder="Телефон" class="locale-input" />
                 <textarea
                   v-model="wishes"
                   placeholder="Пожелания"
                   rows="3"
-                  class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-gray-800
-                         placeholder-gray-400 focus:outline-none focus:border-[#5C4033] transition-colors resize-none"
+                  class="locale-input resize-none"
                 />
               </div>
 
-              <!-- Кнопка -->
-              <button
-                class="w-full py-3.5 bg-[#5C4033] text-white font-semibold text-base
-                       rounded-xl hover:bg-[#4a3229] active:bg-[#3b281f]
-                       transition-colors cursor-pointer"
-                @click="submit"
-              >
+              <button type="button" class="locale-btn-primary" @click="submit">
                 Забронировать
               </button>
             </div>

@@ -41,88 +41,78 @@ function applyFilters() {
 </script>
 
 <template>
-  <div class="bg-white rounded-2xl shadow-md p-6 w-72 flex-shrink-0">
-    <h2 class="text-2xl font-bold text-gray-900 mb-6">
+  <aside class="locale-card w-full sm:w-80 shrink-0 p-6 lg:p-7">
+    <h2 class="text-xl font-bold text-locale-text mb-6">
       Параметры бронирования
     </h2>
 
-    <!-- Дата -->
-    <div class="mb-5">
-      <label class="block text-sm text-gray-400 mb-1.5">Дата</label>
-      <div class="relative">
-        <button
-          class="w-full flex items-center justify-between px-4 py-3 border border-gray-200
-                 rounded-xl text-gray-800 text-base bg-white hover:border-[#5C4033]
-                 transition-colors cursor-pointer"
-          @click="showCalendar = !showCalendar"
-        >
-          <span>{{ displayDate }}</span>
-          <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+    <div class="space-y-5">
+      <!-- Дата -->
+      <div>
+        <label class="locale-label">Дата</label>
+        <div class="relative">
+          <button
+            type="button"
+            class="locale-input flex items-center justify-between text-left cursor-pointer"
+            @click="showCalendar = !showCalendar"
+          >
+            <span>{{ displayDate }}</span>
+            <svg class="w-4 h-4 text-locale-text-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div
+            v-if="showCalendar"
+            class="absolute top-full left-0 mt-2 z-50"
+          >
+            <DatePicker
+              v-model="selectedDate"
+              locale="ru"
+              :min-date="new Date()"
+              @dayclick="onDayClick"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Время -->
+      <div>
+        <label class="locale-label">Время</label>
+        <div class="relative">
+          <select v-model="selectedTime" class="locale-input appearance-none cursor-pointer pr-10">
+            <option v-for="slot in timeSlots" :key="slot" :value="slot">{{ slot }}</option>
+          </select>
+          <svg
+            class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-locale-text-muted"
+            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+          >
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
-        </button>
+        </div>
+      </div>
 
-        <div
-          v-if="showCalendar"
-          class="absolute top-full left-0 mt-1 z-50 shadow-xl rounded-xl overflow-hidden"
-        >
-          <DatePicker
-            v-model="selectedDate"
-            locale="ru"
-            :min-date="new Date()"
-            @dayclick="onDayClick"
-          />
+      <!-- Количество человек -->
+      <div>
+        <label class="locale-label">Количество человек</label>
+        <div class="flex items-center gap-4">
+          <button
+            type="button"
+            class="locale-btn-secondary"
+            @click="guests = Math.max(1, guests - 1)"
+          >−</button>
+          <span class="text-base font-semibold text-locale-text w-6 text-center tabular-nums">{{ guests }}</span>
+          <button
+            type="button"
+            class="locale-btn-secondary"
+            @click="guests = Math.min(12, guests + 1)"
+          >+</button>
         </div>
       </div>
     </div>
 
-    <!-- Время -->
-    <div class="mb-7">
-      <label class="block text-sm text-gray-400 mb-1.5">Время</label>
-      <div class="relative">
-        <select
-          v-model="selectedTime"
-          class="w-full appearance-none px-4 py-3 border border-gray-200 rounded-xl
-                 text-gray-800 text-base bg-white hover:border-[#5C4033]
-                 transition-colors cursor-pointer focus:outline-none"
-        >
-          <option v-for="slot in timeSlots" :key="slot" :value="slot">{{ slot }}</option>
-        </select>
-        <svg
-          class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500"
-          fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-        </svg>
-      </div>
-    </div>
-
-    <!-- Количество человек -->
-    <div class="mb-7">
-      <label class="block text-sm text-gray-400 mb-1.5">Количество человек</label>
-      <div class="flex items-center gap-4">
-        <button
-          class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center
-                 text-gray-600 hover:border-[#5C4033] transition-colors cursor-pointer text-lg font-medium"
-          @click="guests = Math.max(1, guests - 1)"
-        >−</button>
-        <span class="text-base font-semibold text-gray-900 w-6 text-center">{{ guests }}</span>
-        <button
-          class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center
-                 text-gray-600 hover:border-[#5C4033] transition-colors cursor-pointer text-lg font-medium"
-          @click="guests = Math.min(12, guests + 1)"
-        >+</button>
-      </div>
-    </div>
-
-    <!-- Кнопка -->
-    <button
-      class="w-full py-3.5 bg-[#5C4033] text-white font-semibold text-base
-             rounded-xl hover:bg-[#4a3229] active:bg-[#3b281f]
-             transition-colors cursor-pointer"
-      @click="applyFilters"
-    >
+    <button type="button" class="locale-btn-primary mt-8" @click="applyFilters">
       Применить фильтры
     </button>
-  </div>
+  </aside>
 </template>

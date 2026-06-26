@@ -1,1 +1,132 @@
 @import "tailwindcss";
+
+/* Locale design tokens */
+@theme {
+  --color-locale-accent: #0fbb76;
+  --color-locale-accent-hover: #0da366;
+  --color-locale-accent-pressed: #0b8f59;
+  --color-locale-accent-muted: #e8faf3;
+
+  --color-locale-surface: #ffffff;
+  --color-locale-surface-2: #f4f8f6;
+  --color-locale-surface-3: #eaf2ef;
+
+  --color-locale-border: #dce8e3;
+  --color-locale-border-strong: #c5d9d1;
+
+  --color-locale-text: #152822;
+  --color-locale-text-secondary: #3d534c;
+  --color-locale-text-muted: #6b8279;
+
+  --color-locale-free: #0fbb76;
+  --color-locale-free-soft: #d8f5e9;
+
+  --color-locale-booked: #e25d6a;
+  --color-locale-booked-soft: #fce8eb;
+
+  --color-locale-busy: #f59e0b;
+  --color-locale-busy-soft: #fef3c7;
+
+  --shadow-locale-sm: 0 1px 2px rgb(21 40 34 / 0.05);
+  --shadow-locale-md: 0 4px 16px rgb(21 40 34 / 0.08);
+  --shadow-locale-lg: 0 12px 40px rgb(21 40 34 / 0.12);
+
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --locale-accent: #0fbb76;
+  --locale-accent-hover: #0da366;
+  --locale-accent-muted: #e8faf3;
+
+  --locale-status-free: #0fbb76;
+  --locale-status-booked: #e25d6a;
+  --locale-status-busy: #f59e0b;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-locale-text);
+    background-color: var(--color-locale-surface-2);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  .locale-card {
+    @apply bg-locale-surface rounded-2xl border border-locale-border;
+    box-shadow: var(--shadow-locale-md);
+  }
+
+  .locale-card-flat {
+    @apply bg-locale-surface rounded-2xl border border-locale-border;
+    box-shadow: var(--shadow-locale-sm);
+  }
+
+  .locale-label {
+    @apply block text-sm font-medium text-locale-text-muted mb-2;
+  }
+
+  .locale-input {
+    @apply w-full px-4 py-3 border border-locale-border rounded-xl text-locale-text text-sm
+           bg-locale-surface placeholder:text-locale-text-muted/70
+           transition-colors duration-150
+           hover:border-locale-border-strong
+           focus:outline-none focus:border-locale-accent focus:ring-2 focus:ring-locale-accent/20;
+  }
+
+  .locale-btn-primary {
+    @apply w-full py-3.5 bg-locale-accent text-white font-semibold text-sm rounded-xl
+           transition-colors duration-150 cursor-pointer
+           hover:bg-locale-accent-hover active:bg-locale-accent-pressed
+           focus:outline-none focus:ring-2 focus:ring-locale-accent/30 focus:ring-offset-2
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .locale-btn-secondary {
+    @apply w-9 h-9 rounded-full border border-locale-border flex items-center justify-center
+           text-locale-text-secondary transition-colors duration-150 cursor-pointer
+           hover:border-locale-accent hover:text-locale-accent
+           focus:outline-none focus:ring-2 focus:ring-locale-accent/20;
+  }
+
+  .locale-chip {
+    @apply text-xs font-semibold tracking-wider uppercase px-3 py-1 rounded-lg
+           border border-locale-border-strong text-locale-text-secondary bg-locale-surface;
+  }
+
+  .locale-overlay {
+    @apply fixed inset-0 z-40 bg-locale-text/30 backdrop-blur-[2px];
+  }
+
+  .locale-table-free {
+    @apply bg-locale-free text-white;
+  }
+
+  .locale-table-booked {
+    @apply bg-locale-booked text-white;
+  }
+
+  .locale-table-busy {
+    @apply bg-locale-busy text-white;
+  }
+}
+
+/* v-calendar accent */
+.vc-container {
+  --vc-accent-50: #e8faf3;
+  --vc-accent-100: #d8f5e9;
+  --vc-accent-200: #b8edda;
+  --vc-accent-300: #7dd9b5;
+  --vc-accent-400: #3ecf96;
+  --vc-accent-500: #0fbb76;
+  --vc-accent-600: #0da366;
+  --vc-accent-700: #0b8f59;
+  --vc-accent-800: #087a4d;
+  --vc-accent-900: #065f3c;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-locale-border);
+  box-shadow: var(--shadow-locale-lg);
+}

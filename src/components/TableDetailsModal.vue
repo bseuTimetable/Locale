@@ -19,36 +19,25 @@ function book() {
   >
     <div
       v-if="store.selectedTable"
-      class="w-72 border-2 border-[#5C4033] rounded-2xl bg-white overflow-hidden shadow-lg"
+      class="w-72 locale-card overflow-hidden shadow-locale-lg ring-2 ring-locale-accent/20"
     >
-      <!-- Шапка -->
-      <div class="px-6 pt-5 pb-4">
-        <h2 class="text-xl font-bold text-gray-900">
+      <div class="px-6 pt-5 pb-4 border-b border-locale-border bg-locale-accent-muted/40">
+        <h2 class="text-lg font-bold text-locale-text">
           Стол {{ store.selectedTable.number }}
         </h2>
-
-        <p class="mt-2 text-sm text-gray-500">{{ store.selectedTable.capacity }} человека</p>
+        <p class="mt-1 text-sm text-locale-text-muted">
+          {{ store.selectedTable.capacity }} {{ store.selectedTable.capacity === 1 ? 'место' : 'места' }}
+        </p>
       </div>
 
-      <!-- Кнопка или статус -->
-      <div
-        v-if="store.selectedTable.status === 'free'"
-        class="px-0 pb-0"
-      >
-        <button
-          class="w-full py-3.5 bg-[#5C4033] text-white font-semibold text-sm tracking-wide
-                 rounded-b-2xl hover:bg-[#4a3229] active:bg-[#3b281f] transition-colors cursor-pointer"
-          @click="book"
-        >
+      <div v-if="store.selectedTable.status === 'free'">
+        <button type="button" class="locale-btn-primary rounded-none rounded-b-2xl" @click="book">
           Забронировать
         </button>
       </div>
 
-      <div
-        v-else
-        class="px-6 pb-5 pt-1 text-sm text-gray-400 text-center"
-      >
-        Этот стол сейчас занят
+      <div v-else class="px-6 py-5 text-sm text-locale-text-muted text-center bg-locale-surface-2">
+        Этот стол сейчас недоступен
       </div>
     </div>
   </Transition>

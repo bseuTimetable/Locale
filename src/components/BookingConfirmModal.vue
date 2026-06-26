@@ -4,8 +4,13 @@ import { useBookingStore } from '@/stores/bookingStore'
 const store = useBookingStore()
 
 function close() {
-  store.showConfirm = false
   store.confirmedBooking = null
+  store.selectedTable = null
+  // Keep showConfirm true until after the click finishes so a stray
+  // pointer event cannot re-select the table under the closing overlay.
+  requestAnimationFrame(() => {
+    store.showConfirm = false
+  })
 }
 </script>
 
@@ -21,7 +26,7 @@ function close() {
     >
       <div
         v-if="store.showConfirm && store.confirmedBooking"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+        class="locale-overlay z-50 flex items-center justify-center p-4"
         @click.self="close"
       >
         <Transition
@@ -31,80 +36,71 @@ function close() {
         >
           <div
             v-if="store.showConfirm"
-            class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden"
+            class="locale-card w-full max-w-sm overflow-hidden shadow-locale-lg"
           >
-            <!-- Иконка + заголовок -->
             <div class="flex flex-col items-center pt-8 pb-5 px-6">
-              <div class="w-16 h-16 rounded-full bg-[#2B793A] flex items-center justify-center mb-4">
-                <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+              <div
+                class="w-14 h-14 rounded-full bg-locale-accent flex items-center justify-center mb-4
+                       shadow-locale-md ring-4 ring-locale-accent-muted"
+              >
+                <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <h2 class="text-xl font-bold text-gray-900">Бронирование подтверждено!</h2>
+              <h2 class="text-xl font-bold text-locale-text text-center">Бронирование подтверждено</h2>
             </div>
 
-            <!-- Данные -->
-            <div class="px-6 pb-6 space-y-3">
-              <div class="bg-gray-50 rounded-xl px-4 py-4 space-y-3 text-sm">
-
-                <div class="flex justify-between">
-                  <span class="text-gray-400">Место</span>
+            <div class="px-6 pb-6 space-y-5">
+              <div class="bg-locale-surface-2 rounded-xl px-4 py-4 space-y-3 text-sm border border-locale-border">
+                <div class="flex justify-between gap-4">
+                  <span class="text-locale-text-muted shrink-0">Место</span>
                   <div class="text-right">
-                    <p class="font-semibold text-gray-900">Ресторан «Nizza»</p>
-                    <p class="text-gray-500 text-xs">ул. Примерная, 1</p>
+                    <p class="font-semibold text-locale-text">Ресторан «Nizza»</p>
+                    <p class="text-locale-text-muted text-xs mt-0.5">ул. Примерная, 1</p>
                   </div>
                 </div>
 
-                <div class="h-px bg-gray-200" />
+                <div class="h-px bg-locale-border" />
 
-                <div class="flex justify-between">
-                  <span class="text-gray-400">Стол</span>
-                  <span class="font-semibold text-gray-900">{{ store.confirmedBooking.table }}</span>
+                <div class="flex justify-between gap-4">
+                  <span class="text-locale-text-muted">Стол</span>
+                  <span class="font-semibold text-locale-text">{{ store.confirmedBooking.table }}</span>
                 </div>
 
-                <div class="h-px bg-gray-200" />
-
-                <div class="flex justify-between">
-                  <span class="text-gray-400">Дата</span>
-                  <span class="font-semibold text-gray-900">{{ store.confirmedBooking.date }}</span>
+                <div class="flex justify-between gap-4">
+                  <span class="text-locale-text-muted">Дата</span>
+                  <span class="font-semibold text-locale-text">{{ store.confirmedBooking.date }}</span>
                 </div>
 
-                <div class="flex justify-between">
-                  <span class="text-gray-400">Время</span>
-                  <span class="font-semibold text-gray-900">{{ store.confirmedBooking.time }}</span>
+                <div class="flex justify-between gap-4">
+                  <span class="text-locale-text-muted">Время</span>
+                  <span class="font-semibold text-locale-text">{{ store.confirmedBooking.time }}</span>
                 </div>
 
-                <div class="flex justify-between">
-                  <span class="text-gray-400">Продолжительность</span>
-                  <span class="font-semibold text-gray-900">{{ store.confirmedBooking.duration }}</span>
+                <div class="flex justify-between gap-4">
+                  <span class="text-locale-text-muted">Продолжительность</span>
+                  <span class="font-semibold text-locale-text">{{ store.confirmedBooking.duration }}</span>
                 </div>
 
-                <div class="h-px bg-gray-200" />
+                <div class="h-px bg-locale-border" />
 
-                <div class="flex justify-between">
-                  <span class="text-gray-400">Имя</span>
-                  <span class="font-semibold text-gray-900">{{ store.confirmedBooking.name || '—' }}</span>
+                <div class="flex justify-between gap-4">
+                  <span class="text-locale-text-muted">Имя</span>
+                  <span class="font-semibold text-locale-text">{{ store.confirmedBooking.name || '—' }}</span>
                 </div>
 
-                <div class="flex justify-between">
-                  <span class="text-gray-400">Гостей</span>
-                  <span class="font-semibold text-gray-900">{{ store.confirmedBooking.guests }} чел.</span>
+                <div class="flex justify-between gap-4">
+                  <span class="text-locale-text-muted">Гостей</span>
+                  <span class="font-semibold text-locale-text">{{ store.confirmedBooking.guests }} чел.</span>
                 </div>
 
-                <div class="flex justify-between">
-                  <span class="text-gray-400">Телефон</span>
-                  <span class="font-semibold text-gray-900">{{ store.confirmedBooking.phone || '—' }}</span>
+                <div class="flex justify-between gap-4">
+                  <span class="text-locale-text-muted">Телефон</span>
+                  <span class="font-semibold text-locale-text">{{ store.confirmedBooking.phone || '—' }}</span>
                 </div>
-
               </div>
 
-              <!-- Кнопка Готово -->
-              <button
-                class="w-full py-3.5 bg-[#5C4033] text-white font-semibold text-base
-                       rounded-xl hover:bg-[#4a3229] active:bg-[#3b281f]
-                       transition-colors cursor-pointer"
-                @click="close"
-              >
+              <button type="button" class="locale-btn-primary" @click.stop="close">
                 Готово
               </button>
             </div>
